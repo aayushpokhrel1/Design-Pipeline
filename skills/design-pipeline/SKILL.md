@@ -67,6 +67,17 @@ Find the stack, the pages or routes, how to run it, and whether a design system 
 The code can only show that a system exists, not that the user still wants it. Step 3's first
 question confirms or changes the mode.
 
+**Several surfaces in one repo** (a family app, an admin console, a marketing site, a phone app):
+list the ones you found and ask which this run covers. One run, one surface. The design system
+and the mode are read for that surface.
+
+**A surface behind sign-in** needs a test account with realistic content before step 2, or the
+critique only ever sees the sign-in page and empty states. Ask once how to get one: a seed file the
+project already has, its local stack's admin API, or the user signs in for you in the browser.
+Only ever a local or test environment, never a production account. Record any test credentials in
+the project's seed or example config, not in chat. Then seed a few realistic records so lists,
+details and flows have real content.
+
 ## Step 2: Critique
 
 Run every Critique row in `routing.md` against the project's main routes, sending each critic the
@@ -86,10 +97,17 @@ built-in browser:
   open it with `preview_start`;
 - anything else: ask the user how they run it.
 
-**Make the browser pane visible before judging any motion.** A hidden pane runs the page as a
-background tab, which throttles `requestAnimationFrame`, IntersectionObserver and View
-Transitions: animations stall, screenshots show nothing moving, and timing loops time out. If
-the browser's tab listing says the pane is hidden, show it first.
+**Make the browser pane visible before judging any motion, and check again before each feel
+judgment**, not once per run: the pane goes hidden whenever the user's window does. A hidden pane
+runs the page as a background tab, which throttles `requestAnimationFrame`, IntersectionObserver
+and View Transitions: animations stall, screenshots catch them mid-fade, and timing loops time out.
+If the tab listing says the pane is hidden, show it. If it cannot be shown (the session's window is
+not on screen), say in that finding's evidence that feel was judged from code and measurements.
+
+**Do not trust a screenshot for colour or width.** A screenshot can catch a transition mid-way, so
+read settled colours with `getComputedStyle` after the transition ends. Record `innerWidth` and
+`devicePixelRatio` with every screenshot, or set the viewport explicitly: a 799px screenshot was
+once a 586px phone viewport, which made a phone layout look like a broken desktop one.
 
 Click through the main flows in the browser (open an item, go back, open a menu or sheet, submit a
 form) and note every hard cut, jump and dead moment. If the page cannot run, say plainly that feel
@@ -99,7 +117,9 @@ When a called skill ends by asking the user what to do next, its question belong
 pipeline, which asks in step 3.
 
 Merge everything into **one** findings table in the format of `references/findings.md`, with
-duplicates folded together. Show it to the user, grouped by layer, highest severity first.
+duplicates folded together. A finding whose fix would break one of `DESIGN.md`'s written rules is
+tagged with that rule, so step 3 can put the conflict to the user. Show the table, grouped by
+layer, highest severity first.
 
 ## Step 3: Ask
 
@@ -112,8 +132,15 @@ Ask one question at a time, and wait for each answer:
    found. Never argue the user out of a new direction, and never talk them into one.
 2. What should someone feel in the first ten seconds of using it? Three words is enough.
 3. What must not change? In keep-the-direction mode, list `DESIGN.md`'s rules (or the tokens you
-   found) as the protected list and ask what to add to it.
+   found) as the protected list and ask what to add to it. Put each finding tagged with a rule as
+   a keep-or-loosen choice, with your recommendation: keep the rule and drop the fix, or loosen
+   the rule and say how. "Nothing is off the table" is not a protected list; it means walking
+   through these choices.
 4. Who uses it most, and on what device?
+
+If an answer opens a bigger question, such as different directions for different surfaces,
+answer it with a recommendation, record what the user decides in the project's `PRODUCT.md`,
+finish this run on the surface it started with, and queue the other surfaces as runs of their own.
 
 Question 1 is never skipped. Skip any other question the project already answers (a `PRODUCT.md` that names the audience, say), and say
 that you skipped it and why.
@@ -127,6 +154,10 @@ Recommend one level with reasons drawn from the findings and the answers. The us
 | Polish | The system is good, the execution is off | Code only, `DESIGN.md` kept |
 | Refresh | The system has gaps or weak sections (no motion rules, a weak type scale) | `DESIGN.md` gains or sharpens sections, then the code follows |
 | Overhaul | Really bad or generic | New direction, `DESIGN.md` rewritten, applied across the pages |
+
+In a Refresh, the rule changes the user agreed come first, as the first item of the fix list,
+before any code follows them. The component and motion detail is recorded in step 8, from the
+finished build.
 
 Recommend Overhaul only in find-a-direction mode, which in a project with a design system means
 the user answered "something new" to question 1. In find-a-direction mode, an Overhaul or Refresh
@@ -171,6 +202,11 @@ through its `orchestrate` skill when that is installed, otherwise
 check. A diff that drifts from what the skill decided is redone, not accepted. Design decisions
 never go to the worker: if a brief would need the worker to choose, the item is applied here.
 
+Expect most design items to stay here: they are small edits across a few files, where the brief is
+as long as the edit. The mechanical parts of several items can go in one brief. Every brief asks
+the worker to list any part of it that it did not do, and passes the project's own type check and
+tests as `--verify`, so a half-done or broken edit is never committed.
+
 After each item, check the page still runs before starting the next.
 
 **Reload past the cache after every item.** A static server such as `python -m http.server` lets
@@ -184,11 +220,17 @@ Run every Check row in `routing.md` on what changed, except the `DESIGN.md` row,
 `break-ui` on the changed components, a second critique pass on the changed routes. Take before and
 after screenshots of each changed route in the browser.
 
-`break-ui` expects a data boundary and a dev-only fixture toggle. A static site has neither: there,
-feed the worst-case values straight into the rendered page in the browser (long names, wrapping
-labels, missing images) at a 320px viewport, and add no toggle to the project. Those edits live in
-the browser only. Fix what the check finds in the same
-scope, or report it; do not widen the scope without asking.
+`break-ui` puts the worst case in through the data boundary, never by editing markup or CSS (its
+Hard Rule 2). Pick the boundary the project has, at a 320px viewport:
+
+- **an app with a local or dev database**: seed one realistic worst-case record there, through the
+  real boundary, and remove it afterwards;
+- **a static site**: use `break-ui`'s standalone path, a self-contained HTML file outside the
+  project holding the component with the demo and the worst-case content;
+- **an app with fixtures or mocks**: `break-ui`'s own dev-only switch, listed in the run's diff for
+  the user to keep or drop.
+
+Fix what the check finds in the same scope, or report it; do not widen the scope without asking.
 
 ## Step 8: DESIGN.md
 
@@ -204,6 +246,10 @@ questions skip what the user has said once. Ask only what is still open.
 - **Find a direction**: have impeccable's `document` command create it from the finished build.
 - **Refresh or Overhaul**: have impeccable update the sections that changed. Motion rules from
   Emil's skills go in as a section, in impeccable's format.
+
+After any change to `DESIGN.md`, have impeccable's `document` refresh its `.impeccable/design.json`
+sidecar too. A section-level update does not regenerate it, and a stale sidecar keeps the old
+rules alive in impeccable's live panel.
 - **Polish**: leave it untouched.
 
 ## Finish

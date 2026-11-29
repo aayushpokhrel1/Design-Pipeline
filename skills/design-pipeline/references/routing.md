@@ -22,10 +22,21 @@ command. Keep exactly two columns, and keep every skill name in backticks.
 
 The critics are built to be used on their own, so each one, called bare, greets, writes plan
 files or ends by asking the user what to do next. Inside the pipeline their output is rows for the
-findings table, nothing more. Send each one its target and this:
+findings table, nothing more.
+
+Run one subagent per critic. Combining the motion critics into one stalled on the stream watchdog.
+A subagent that stalls is resumed with a message, not restarted, so its work is kept.
+
+Send each critic its target, this rule, and its question below. The rule: **local test data only;
+report any state you changed (a saved item, a sent form), and never act on a production account.**
+
+The questions:
 
 - `impeccable critique`: critique these routes and return the findings; close with
-  `Questions skipped: design-pipeline asks in step 3`.
+  `Questions skipped: design-pipeline asks in step 3`. For a surface behind sign-in, its detector
+  must scan the signed-in tab: its own URL scans run signed out and only reach the sign-in page.
+  Record confirmed false positives in its `.impeccable/critique/ignore.md`, impeccable's own list,
+  so the next run skips them.
 - `improve-animations`: audit the motion on these routes and return findings only, no plan files.
 - `review-animations`: review the motion on these routes against your bar and return findings only.
 - `apple-design`: review these flows for physicality, interruptibility and gesture handling and
