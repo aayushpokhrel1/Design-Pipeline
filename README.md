@@ -35,8 +35,8 @@ to upgrade:
 
 v1 (one conductor skill). The design is in
 [`docs/superpowers/specs/2026-11-24-design-pipeline-design.md`](docs/superpowers/specs/2026-11-24-design-pipeline-design.md).
-It has had one real run, on a static portfolio site, and the skill was revised from what that run
-showed. A run on a React app with its own design system is next.
+It has had two real runs, on a static portfolio site and on a React app behind sign-in with its
+own written design system, and the skill was revised after each from what the run showed.
 
 ## How a run goes
 
