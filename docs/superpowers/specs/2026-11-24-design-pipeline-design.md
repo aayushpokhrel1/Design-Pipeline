@@ -1,8 +1,8 @@
 # Design Pipeline: design
 
 Status: approved by Aayush on 2026-11-24.
-Built as v1 (approach A) on 2026-11-24. First real run on Portfolio on 2026-11-26 (see Done
-when); EnamelVault not yet run.
+Built as v1 (approach A) on 2026-11-24. Real runs on Portfolio (2026-11-26, Refresh) and
+EnamelVault (2026-11-26 to 28, Refresh, deployed); see Done when.
 
 ## Intent
 
