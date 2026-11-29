@@ -41,7 +41,8 @@ own written design system, and the skill was revised after each from what the ru
 ## How a run goes
 
 1. **Read** the project: its stack, and whether it already has a design system (`DESIGN.md`,
-   tokens).
+   tokens). If the repo holds several apps it asks which one this run covers, and if the app needs
+   a sign-in it sets up a local test account with realistic content first.
 2. **Critique** the look and the feel, in a real browser where possible, so transitions and
    motion get judged, not just screenshots.
 3. **Ask** a few questions about the project, starting with whether you like how it looks now.

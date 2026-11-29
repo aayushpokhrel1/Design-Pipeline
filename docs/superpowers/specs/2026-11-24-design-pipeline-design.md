@@ -82,7 +82,10 @@ the need is.
    Report anything missing, and say which phases it limits instead of failing outright.
 1. **Read the project.** Find the stack, the pages or routes, how to run it, and whether a design
    system exists (`DESIGN.md`, tokens, a theme file). The answer sets a provisional mode: **find
-   a direction** or **keep the direction**. Step 3 confirms it.
+   a direction** or **keep the direction**. Step 3 confirms it. (Added 2026-11-29 after the
+   EnamelVault run: when a repo holds several surfaces, ask which one the run covers; when a
+   surface is behind sign-in, get a local test account and seed realistic content first, never a
+   production account.)
 2. **Critique.** Run the existing skills' review modes: impeccable's critique for the look;
    `improve-animations`, `review-animations` and `apple-design` for the feel. Open the page in a
    browser where it can run (the built-in browser), so transitions are judged in motion. Collect
