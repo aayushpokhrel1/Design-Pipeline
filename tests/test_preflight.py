@@ -85,6 +85,14 @@ class PreflightTest(unittest.TestCase):
         self.assertEqual(len(hit), 1, lines)
         self.assertIn("Fix", hit[0])
         self.assertIn("finger", hit[0])
+        self.assertIn("github.com/emilkowalski/skills", hit[0])
+
+    def test_missing_skill_names_its_own_source(self):
+        install_all(self.root)
+        (self.root / "impeccable" / "SKILL.md").unlink()
+        lines, _ = self.go()
+        hit = [line for line in lines if line.startswith("MISSING impeccable")]
+        self.assertIn("github.com/pbakaus/impeccable", hit[0], lines)
 
     def test_override_off_reports_disabled(self):
         install_all(self.root)

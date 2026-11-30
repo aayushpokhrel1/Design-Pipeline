@@ -18,6 +18,19 @@ from typing import NamedTuple
 
 ROUTING = Path(__file__).resolve().parent.parent / "references" / "routing.md"
 
+# Where a missing skill comes from, so the report says how to fix it. Not a list of skills
+# (routing.md stays the only one): every routed skill lives in one of the three upstream repos
+# CI clones, and all but these two are Emil's. A dependency from a fourth repo needs a row here.
+SOURCES = {
+    "impeccable": "https://github.com/pbakaus/impeccable",
+    "ui-ux-pro-max": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+}
+DEFAULT_SOURCE = "https://github.com/emilkowalski/skills"
+
+
+def source(skill: str) -> str:
+    return SOURCES.get(skill, DEFAULT_SOURCE)
+
 
 class Route(NamedTuple):
     section: str
@@ -101,7 +114,7 @@ def preflight(routing: Path, root: Path, settings: Path) -> tuple:
     for skill in order:
         if skill not in have:
             uses = "; ".join(f"{r.section}: {r.finding}" for r in routes if skill in r.skills)
-            lines.append(f"MISSING {skill}: limits {uses}")
+            lines.append(f"MISSING {skill}: limits {uses}. Install it from {source(skill)}")
         elif skill in off:
             lines.append(f"DISABLED {skill} (skillOverrides in {settings})")
         else:
@@ -111,7 +124,8 @@ def preflight(routing: Path, root: Path, settings: Path) -> tuple:
     if "ui-ux-pro-max" in have and (have["ui-ux-pro-max"] / "scripts" / "search.py").is_file():
         lines.append("ok ui-ux-pro-max/scripts/search.py")
     else:
-        lines.append("MISSING ui-ux-pro-max/scripts/search.py: limits finding a direction")
+        lines.append("MISSING ui-ux-pro-max/scripts/search.py: limits finding a direction. "
+                     f"Install it from {source('ui-ux-pro-max')}")
     code = 0 if all(l.startswith("ok") or l.startswith("warning") for l in lines) else 1
     return lines, code
 

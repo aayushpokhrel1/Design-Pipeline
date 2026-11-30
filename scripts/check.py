@@ -4,19 +4,36 @@
 
 1. Every skill routing.md names exists under --skills-root (default ~/.claude/skills; CI passes a
    directory of shallow-cloned upstream repos), and every `impeccable <command>` it names has a
-   reference/<command>.md in impeccable. A renamed upstream skill fails here, not mid-run.
+   reference/<command>.md in impeccable. A renamed upstream skill fails here, not mid-run. Where a
+   skill sits in a git clone (CI's upstream/), its origin must be the repo the preflight's report
+   tells people to install it from.
 2. Nothing under skills/ hardcodes a home directory.
 3. Every SKILL.md's name matches its directory and it stays invoke-only.
 """
 import argparse
 import re
+import subprocess
 import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "skills" / "design-pipeline" / "scripts"))
 
-from preflight import ROUTING, _frontmatter_name, installed_skills, parse_routing  # noqa: E402
+from preflight import ROUTING, _frontmatter_name, installed_skills, parse_routing, source  # noqa: E402
+
+
+def repo_id(url: str) -> str:
+    """Lowercase owner/repo, so https, SSH and .git spellings of one repo compare equal."""
+    parts = url.strip().lower().removesuffix("/").removesuffix(".git").replace(":", "/").split("/")
+    return "/".join(parts[-2:])
+
+
+def git_origin(path: Path):
+    # Only skills inside a git clone are checked, as in CI's upstream/. A copied skill has no
+    # origin to compare, so it is skipped rather than failed.
+    out = subprocess.run(["git", "-C", str(path), "remote", "get-url", "origin"],
+                         capture_output=True, text=True)
+    return repo_id(out.stdout) if out.returncode == 0 and out.stdout.strip() else None
 
 # Same pattern as Knowledge-Pipeline's scripts/check-skills.sh. A placeholder such as <you> is fine.
 HOME_PATH = re.compile(r"(/home/[a-z]|/Users/[A-Za-z]|C:[/\\]+Users[/\\]+[A-Za-z]|/mnt/[a-z]/Users/[A-Za-z])")
@@ -30,6 +47,8 @@ def check_routing(text: str, root: Path) -> list:
         for s in r.skills:
             if s not in have:
                 errs.append(f"routing.md: skill '{s}' ({r.section}: {r.finding}) not found under {root}")
+            elif (origin := git_origin(have[s])) and origin != repo_id(source(s)):
+                errs.append(f"preflight.py: '{s}' comes from {origin}, but the report sends people to {source(s)}")
         for c in r.commands:
             if "impeccable" in have and not (have["impeccable"] / "reference" / f"{c}.md").is_file():
                 errs.append(f"routing.md: impeccable has no command '{c}' ({r.section}: {r.finding})")

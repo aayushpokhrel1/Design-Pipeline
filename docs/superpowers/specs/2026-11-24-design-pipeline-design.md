@@ -79,7 +79,8 @@ the need is.
 
 0. **Preflight.** Check that the skills it depends on are installed and enabled (an entry in
    `skillOverrides` in `~/.claude/settings.json` can switch an installed skill off silently).
-   Report anything missing, and say which phases it limits instead of failing outright.
+   Report anything missing, say which phases it limits instead of failing outright, and name the
+   upstream repo to install it from.
 1. **Read the project.** Find the stack, the pages or routes, how to run it, and whether a design
    system exists (`DESIGN.md`, tokens, a theme file). The answer sets a provisional mode: **find
    a direction** or **keep the direction**. Step 3 confirms it. (Added 2026-11-29 after the
