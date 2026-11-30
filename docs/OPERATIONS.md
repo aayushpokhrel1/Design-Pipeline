@@ -43,7 +43,10 @@ python "$HOME/.claude/skills/design-pipeline/scripts/preflight.py"
 It lives inside the skill, not in repo `scripts/`, because only the skill folder is installed. It
 reads its dependency list from `skills/design-pipeline/references/routing.md`, the only list of
 skills the pipeline calls. Adding a row there is all it takes for both the preflight and the
-check script to cover a new dependency.
+check script to cover a new dependency, unless the skill comes from a fourth upstream repo: then
+`SOURCES` in `preflight.py` needs its repo too, so a `MISSING` line names the right place to install
+it from. `scripts/check.py` fails CI until it does, by comparing each skill's upstream clone with
+the repo the report names.
 
 ## Dependencies
 

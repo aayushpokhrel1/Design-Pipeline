@@ -24,7 +24,8 @@ bash scripts/install.sh        # or, in PowerShell: ./scripts/install.ps1
 
 This links `skills/design-pipeline/` into `~/.claude/skills/`, so a `git pull` updates the
 installed skill. It then runs a dependency check that lists any design skill that is missing or
-switched off, and which part of a run that limits. Then, in Claude Code, from the project you want
+switched off, which part of a run that limits, and for a missing one, the repo to install it from.
+Then, in Claude Code, from the project you want
 to upgrade:
 
 ```
